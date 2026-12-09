@@ -565,9 +565,7 @@ public abstract class OutputDevice extends AbstractBehavior<OutputDevice.Command
           : "";
     if (StringUtils.isBlank(configured)) {
       configKey = "interface";
-      configured = outputDeviceConfig.hasPath(configKey)
-            ? StringUtils.trimToEmpty(outputDeviceConfig.getString(configKey))
-            : "";
+      configured = StringUtils.trimToEmpty(outputDeviceConfig.getString(configKey));
     }
 
     if (StringUtils.isNotBlank(configured)
