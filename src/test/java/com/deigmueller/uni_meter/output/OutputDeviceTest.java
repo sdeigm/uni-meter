@@ -178,6 +178,7 @@ class OutputDeviceTest {
     return ConfigFactory.parseString("""
         test-output-device {
           interface = "%s"
+          mdns-host= ""
           forget-interval = 1m
           default-voltage = 230
           default-frequency = 50
