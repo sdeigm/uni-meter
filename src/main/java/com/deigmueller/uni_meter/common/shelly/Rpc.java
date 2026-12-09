@@ -591,6 +591,33 @@ public class Rpc {
 
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @JsonIgnoreProperties(ignoreUnknown = true)
+  public record Em50GetStatusResponse(
+          @JsonProperty("id") Integer id,
+          @JsonProperty("voltage") Double voltage,
+          @JsonProperty("current") Double current,
+          @JsonProperty("act_power") Double act_power,
+          @JsonProperty("aprt_power") Double aprt_power,
+          @JsonProperty("pf") Double pf,
+          @JsonProperty("freq") Double freq,
+          @JsonProperty("calibration") String calibration
+  ) implements Response, Status {
+    public @NotNull String toString() {
+      return Rpc.toString(this);
+    }
+  }
+
+
+
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record Em50DataGetStatusResponse(
+          @JsonProperty("id") long id,
+          @JsonProperty("total_act_energy") Double total_act_energy,
+          @JsonProperty("total_act_ret_energy") Double total_act_ret_energy) implements Response, Status {
+  }
+
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  @JsonIgnoreProperties(ignoreUnknown = true)
   @JsonPropertyOrder({"id", "method", "src", "dst"})
   public record EthGetStatus(
         @JsonProperty("id") Long id,
