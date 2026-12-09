@@ -560,9 +560,7 @@ public abstract class OutputDevice extends AbstractBehavior<OutputDevice.Command
     // interface. This is required when the announced address is not present on any local NIC,
     // e.g. a floating MetalLB/keepalived virtual IP while the sockets stay bound to 0.0.0.0.
     String configKey = "mdns-host";
-    String configured = outputDeviceConfig.hasPath(configKey)
-          ? StringUtils.trimToEmpty(outputDeviceConfig.getString(configKey))
-          : "";
+    String configured = StringUtils.trimToEmpty(outputDeviceConfig.getString(configKey));
     if (StringUtils.isBlank(configured)) {
       configKey = "interface";
       configured = StringUtils.trimToEmpty(outputDeviceConfig.getString(configKey));
