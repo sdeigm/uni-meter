@@ -13,6 +13,7 @@ import com.deigmueller.uni_meter.input.device.mqtt.Mqtt;
 import com.deigmueller.uni_meter.input.device.poweropti.Poweropti;
 import com.deigmueller.uni_meter.input.device.refoss.em06p.RefossEm06p;
 import com.deigmueller.uni_meter.input.device.shelly._3em.Shelly3EM;
+import com.deigmueller.uni_meter.input.device.shelly.proem.pro3em.ShellyProEM;
 import com.deigmueller.uni_meter.input.device.shrdzm.ShrDzm;
 import com.deigmueller.uni_meter.input.device.sma.energy_meter.EnergyMeter;
 import com.deigmueller.uni_meter.input.device.tasmota.Tasmota;
@@ -71,6 +72,7 @@ public final class InputDeviceFactory {
       case HomeAssistant.TYPE -> HomeAssistant.create(output, config);
       case com.deigmueller.uni_meter.input.device.shelly.pro3em.ShellyPro3EM.TYPE ->
             com.deigmueller.uni_meter.input.device.shelly.pro3em.ShellyPro3EM.create(output, config);
+      case ShellyProEM.TYPE -> ShellyProEM.create(output, config);
       case Shelly3EM.TYPE -> Shelly3EM.create(output, config);
       case Sdm120.TYPE -> Sdm120.create(output, config);
       case ShrDzm.TYPE -> ShrDzm.create(output, config);
