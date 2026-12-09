@@ -27,11 +27,11 @@ public class SmaEM extends OutputDevice {
   private final String multicastGroup = getConfig().getString("group");
   private final int multicastPort = getConfig().getInt("port");
   private final int multicastTtl = getConfig().getInt("ttl");
-  private final int susyId = getConfig().getInt("susy-id");
   private final long serialNumber = getConfig().getLong("serial-number");
   private final EmeterPacket packet;
   private final InetAddress groupAddress;
   private MulticastSocket socket;
+  private boolean inputStale = true;
 
   public static Behavior<Command> create(@NotNull ActorRef<UniMeter.Command> controller,
                                          @NotNull ActorRef<MDnsRegistrator.Command> mDnsRegistrator,
@@ -45,7 +45,7 @@ public class SmaEM extends OutputDevice {
                   @NotNull Config config) {
     super(context, controller, mDnsRegistrator, config, ClientContextsInitializer.empty());
     warnIfSerialTruncated();
-    this.packet = new EmeterPacket(serialNumber, susyId);
+    this.packet = new EmeterPacket(serialNumber, getConfig().getInt("susy-id"));
     this.groupAddress = createGroupAddress();
     this.socket = createSocket();
 
@@ -89,6 +89,10 @@ public class SmaEM extends OutputDevice {
 
   private void trySendPacket() {
     if (isSwitchedOff()) {
+      return;
+    }
+
+    if (isInputStalled()) {
       return;
     }
 
@@ -164,6 +168,21 @@ public class SmaEM extends OutputDevice {
     } catch (Exception e) {
       logger.warn("failed to send SMA energy meter multicast packet", e);
     }
+  }
+
+  private boolean isInputStalled() {
+    boolean stale = getPowerPhase0() == null && getPowerPhase1() == null && getPowerPhase2() == null;
+
+    if (stale != inputStale) {
+      inputStale = stale;
+      if (stale) {
+        logger.warn("no current input data, suspending SMA energy meter telegrams");
+      } else {
+        logger.info("input data available, sending SMA energy meter telegrams");
+      }
+    }
+    
+    return stale;
   }
 
   private void addPowerPair(long positiveId, long negativeId, double power) {
