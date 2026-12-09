@@ -17,8 +17,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.time.Duration;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 /**
  * Input device reading the local API (v1) of a HomeWizard Wi-Fi P1 meter.
@@ -35,7 +33,6 @@ public class HomeWizardP1 extends HttpInputDevice {
   private final String energyPhase = getConfig().getString("energy-phase");
   private final String requestUrl = getUrl() + "/api/v1/data";
   private final Duration pollingInterval = getConfig().getDuration("polling-interval");
-  private final Duration requestTimeout = getConfig().getDuration("request-timeout");
 
   public static Behavior<Command> create(@NotNull ActorRef<OutputDevice.Command> outputDevice,
                                          @NotNull Config config) {
@@ -144,17 +141,13 @@ public class HomeWizardP1 extends HttpInputDevice {
 
     getHttp()
           .singleRequest(request)
-          .toCompletableFuture()
-          .orTimeout(requestTimeout.toMillis(), TimeUnit.MILLISECONDS)
           .whenComplete((response, throwable) -> {
             if (throwable != null) {
-              self.tell(new HttpRequestFailed(throwable instanceof TimeoutException
-                    ? new IOException("no response from " + requestUrl + " within " + requestTimeout.toMillis() + "ms")
-                    : throwable));
+              self.tell(new HttpRequestFailed(throwable));
             } else {
               try {
                 response.entity()
-                      .toStrict(requestTimeout.toMillis(), getMaterializer())
+                      .toStrict(5000, getMaterializer())
                       .whenComplete((strictEntity, toStrictFailure) -> {
                         if (toStrictFailure != null) {
                           response.discardEntityBytes(getMaterializer());
